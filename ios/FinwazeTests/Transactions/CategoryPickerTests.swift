@@ -53,7 +53,17 @@ struct CategoryPickerViewModelTests {
 
         viewModel.query = "  "
 
+        #expect(!viewModel.isSearching)
         #expect(viewModel.searchResults.isEmpty)
+    }
+
+    @Test func searchingOnceThereIsAQuery() async throws {
+        let viewModel = try await makeViewModel(type: .expense)
+
+        viewModel.query = " fu "
+
+        #expect(viewModel.isSearching)
+        #expect(viewModel.searchResults.map(\.category) == [fuel])
     }
 }
 

@@ -32,6 +32,11 @@ final class CategoryPickerViewModel {
         referenceData.categories.filter { $0.groupID == group.id }
     }
 
+    /// Whether there is a query to search for; search results then replace the groups or a group's categories.
+    var isSearching: Bool {
+        !query.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     /// Categories whose name contains the query, ignoring case and diacritics; empty while there is no query.
     var searchResults: [SearchResult] {
         let query = query.trimmingCharacters(in: .whitespaces)

@@ -38,11 +38,7 @@ struct CategoryPickerView: View {
             rootList
                 .navigationTitle("categoryPicker.title")
                 .navigationBarTitleDisplayMode(.inline)
-                .searchable(
-                    text: $viewModel.query,
-                    placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: Text("categoryPicker.search")
-                )
+                .modifier(CategorySearch(query: $viewModel.query))
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("common.cancel", role: .cancel) { dismiss() }
@@ -53,13 +49,28 @@ struct CategoryPickerView: View {
                 }
                 .navigationDestination(for: Int64.self) { groupID in
                     if let group = viewModel.group(withID: groupID) {
-                        GroupCategoriesList(
-                            categories: viewModel.categories(in: group),
-                            selection: selection,
-                            onSelect: select,
-                            onNewCategory: { prompt = .category(groupID: group.id) }
-                        )
+                        Group {
+                            // The search covers every category from a group's screen too: no need to go back first.
+                            if viewModel.isSearching {
+                                searchResultsList
+                            } else {
+                                GroupCategoriesList(
+                                    categories: viewModel.categories(in: group),
+                                    selection: selection,
+                                    onSelect: select,
+                                    onNewCategory: { prompt = .category(groupID: group.id) }
+                                )
+                            }
+                        }
                         .navigationTitle(Text(verbatim: group.name))
+                        .modifier(CategorySearch(query: $viewModel.query))
+                        .toolbar {
+                            ToolbarItem(placement: .primaryAction) {
+                                Button("categoryPicker.newCategory", systemImage: "plus") {
+                                    prompt = .category(groupID: group.id)
+                                }
+                            }
+                        }
                     }
                 }
         }
@@ -82,18 +93,8 @@ struct CategoryPickerView: View {
 
     @ViewBuilder
     private var rootList: some View {
-        if !viewModel.query.trimmingCharacters(in: .whitespaces).isEmpty {
-            let results = viewModel.searchResults
-            List(results) { result in
-                CategoryRow(category: result.category, group: result.group, isSelected: result.id == selection?.id) {
-                    select(result.category)
-                }
-            }
-            .overlay {
-                if results.isEmpty {
-                    ContentUnavailableView.search(text: viewModel.query)
-                }
-            }
+        if viewModel.isSearching {
+            searchResultsList
         } else if viewModel.groups.isEmpty {
             // New users start without categories (`Q-02`): offer to create the first group right here.
             ContentUnavailableView {
@@ -120,6 +121,21 @@ struct CategoryPickerView: View {
         }
     }
 
+    /// Categories of every group of the form's type that match the query, as "category — group".
+    private var searchResultsList: some View {
+        let results = viewModel.searchResults
+        return List(results) { result in
+            CategoryRow(category: result.category, group: result.group, isSelected: result.id == selection?.id) {
+                select(result.category)
+            }
+        }
+        .overlay {
+            if results.isEmpty {
+                ContentUnavailableView.search(text: viewModel.query)
+            }
+        }
+    }
+
     private func select(_ category: Category) {
         selection = category
         dismiss()
@@ -139,6 +155,17 @@ struct CategoryPickerView: View {
     }
 }
 
+/// The picker's search field, on the groups screen and on a group's screen alike, sharing one query. In the system
+/// placement (the bottom of the screen on iPhone): in the navigation bar drawer, the field was drawn as a plain label
+/// for a moment after coming back from a group.
+private struct CategorySearch: ViewModifier {
+    @Binding var query: String
+
+    func body(content: Content) -> some View {
+        content.searchable(text: $query, prompt: Text("categoryPicker.search"))
+    }
+}
+
 /// The categories of one group, or an invitation to add the first one.
 private struct GroupCategoriesList: View {
     let categories: [Category]
@@ -147,27 +174,20 @@ private struct GroupCategoriesList: View {
     let onNewCategory: () -> Void
 
     var body: some View {
-        Group {
-            if categories.isEmpty {
-                ContentUnavailableView {
-                    Label("categoryPicker.noCategories.title", systemImage: "tag")
-                } description: {
-                    Text("categoryPicker.noCategories.message")
-                } actions: {
-                    Button("categoryPicker.newCategory", systemImage: "plus", action: onNewCategory)
-                        .buttonStyle(.glassProminent)
-                }
-            } else {
-                List(categories) { category in
-                    CategoryRow(category: category, group: nil, isSelected: category.id == selection?.id) {
-                        onSelect(category)
-                    }
-                }
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+        if categories.isEmpty {
+            ContentUnavailableView {
+                Label("categoryPicker.noCategories.title", systemImage: "tag")
+            } description: {
+                Text("categoryPicker.noCategories.message")
+            } actions: {
                 Button("categoryPicker.newCategory", systemImage: "plus", action: onNewCategory)
+                    .buttonStyle(.glassProminent)
+            }
+        } else {
+            List(categories) { category in
+                CategoryRow(category: category, group: nil, isSelected: category.id == selection?.id) {
+                    onSelect(category)
+                }
             }
         }
     }
