@@ -13,7 +13,7 @@ jobs:
     strategy:
       matrix:
         node-version: [24.x]
-        pnpm-version: [12.26.x]
+        pnpm-version: [12.26.0]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
