@@ -1,7 +1,7 @@
 {
   "name": "finwaze",
   "description": "Web app for financial planning and management",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "author": {
     "name": "Vasyl Yefimenko",
     "email": "rednez@gmail.com"
