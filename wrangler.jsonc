@@ -1,0 +1,10 @@
+{
+  "name": "finwaze",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./dist/finwaze/browser",
+    "not_found_handling": "single-page-application",
+  },
+  "preview_urls": true,
+  "previews": {},
+}

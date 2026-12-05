@@ -5,14 +5,7 @@ allowBuilds:
   lmdb: true
   msgpackr-extract: true
   protobufjs: true
+  workerd: true
 minimumReleaseAgeExclude:
   - '@ngrx/eslint-plugin@22.0.0'
   - '@ngrx/signals@22.0.0'
-onlyBuiltDependencies:
-  - '@firebase/util'
-  - '@parcel/watcher'
-  - esbuild
-  - lmdb
-  - msgpackr-extract
-  - protobufjs
-  - supabase
