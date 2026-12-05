@@ -5,6 +5,5 @@
     "directory": "./dist/finwaze/browser",
     "not_found_handling": "single-page-application",
   },
-  "preview_urls": true,
   "previews": {},
 }
